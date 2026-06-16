@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CyberSnake: El juego clásico de la culebrita rediseñado con estética retro-futurista de neón, sintetizador de sonido Web Audio API y efectos visuales de vanguardia.">
+    <meta name="author" content="Antigravity AI">
+    <title>CyberSnake: Retro-Neon Edition</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <h1 class="glitch-title" data-text="CYBERSNAKE">CYBERSNAKE</h1>
+            <div class="header-actions">
+                <button id="btn-lang" class="cyber-btn mini-btn" aria-label="Cambiar idioma">EN</button>
+                <button id="btn-sound" class="cyber-btn mini-btn active" aria-label="Silenciar sonido">
+                    <span class="icon">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- PANEL IZQUIERDO: AJUSTES Y SKINS -->
+            <aside class="panel side-panel left-panel">
+                <h2 class="panel-title" id="lbl-settings-title">CONFIGURACIÓN</h2>
+                
+                <!-- Skin Customizer -->
+                <div class="settings-group">
+                    <h3 id="lbl-skin-title">Apariencia</h3>
+                    <div class="skin-selector">
+                        <button class="skin-option active" data-skin="neon-cyan" style="--skin-color: #00f0ff;">
+                            <span class="skin-preview"></span>
+                            <span class="skin-name">Neon Cyan</span>
+                        </button>
+                        <button class="skin-option" data-skin="retro-green" style="--skin-color: #39ff14;">
+                            <span class="skin-preview"></span>
+                            <span class="skin-name">Retro Green</span>
+                        </button>
+                        <button class="skin-option" data-skin="rainbow" style="--skin-color: linear-gradient(90deg, #ff007f, #00f0ff, #39ff14);">
+                            <span class="skin-preview"></span>
+                            <span class="skin-name">Rainbow</span>
+                        </button>
+                        <button class="skin-option" data-skin="cyber-metal" style="--skin-color: #e2e8f0;">
+                            <span class="skin-preview"></span>
+                            <span class="skin-name">Cyber Metal</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dificultad -->
+                <div class="settings-group">
+                    <h3 id="lbl-difficulty-title">Dificultad</h3>
+                    <div class="btn-group">
+                        <button class="cyber-btn selection-btn" data-diff="easy" id="lbl-diff-easy">Fácil</button>
+                        <button class="cyber-btn selection-btn active" data-diff="normal" id="lbl-diff-normal">Normal</button>
+                        <button class="cyber-btn selection-btn" data-diff="hard" id="lbl-diff-hard">Difícil</button>
+                    </div>
+                </div>
+
+                <!-- Mapas/Niveles -->
+                <div class="settings-group">
+                    <h3 id="lbl-map-title">Arena / Mapa</h3>
+                    <div class="btn-group vertical">
+                        <button class="cyber-btn selection-btn active" data-map="classic" id="lbl-map-classic">Clásico (Sin Obstáculos)</button>
+                        <button class="cyber-btn selection-btn" data-map="boxed" id="lbl-map-boxed">Caja (Paredes Mortales)</button>
+                        <button class="cyber-btn selection-btn" data-map="obstacles" id="lbl-map-obstacles">Obstáculos (Ruinas)</button>
+                        <button class="cyber-btn selection-btn" data-map="labyrinth" id="lbl-map-labyrinth">Laberinto (CyberGrid)</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTRO: JUEGO & HUD -->
+            <main class="game-area">
+                <!-- HUD de Estadísticas Rápidas -->
+                <div class="hud-bar">
+                    <div class="hud-item score-container">
+                        <span class="hud-label" id="lbl-hud-score">SCORE</span>
+                        <span class="hud-value numeric" id="hud-score">00000</span>
+                    </div>
+                    <div class="hud-item multiplier-container">
+                        <span class="hud-label" id="lbl-hud-multiplier">COMBO</span>
+                        <span class="hud-value numeric active-combo" id="hud-multiplier">x1.0</span>
+                    </div>
+                    <div class="hud-item highscore-container">
+                        <span class="hud-label" id="lbl-hud-highscore">HI-SCORE</span>
+                        <span class="hud-value numeric" id="hud-highscore">00000</span>
+                    </div>
+                </div>
+
+                <!-- Contenedor del Lienzo con pantalla de sacudida -->
+                <div class="canvas-wrapper" id="canvas-wrapper">
+                    <canvas id="game-canvas" width="600" height="600"></canvas>
+
+                    <!-- MODAL DE INICIO (OVERLAY) -->
+                    <div class="overlay" id="overlay-start">
+                        <div class="overlay-content">
+                            <h2 class="neon-glow-text">CYBER-GRID</h2>
+                            <p class="subtitle" id="lbl-start-subtitle">CONÉCTATE AL SISTEMA</p>
+                            <button id="btn-start" class="cyber-btn primary-btn pulse-glow">INICIAR CONEXIÓN</button>
+                            <div class="controls-guide">
+                                <p id="lbl-guide-title">Controles del Sistema:</p>
+                                <div class="keys">
+                                    <span>W / A / S / D</span> o <span>↑ / ← / ↓ / →</span>
+                                </div>
+                                <p class="small" id="lbl-guide-pause">P / ESC para Pausa</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODAL DE PAUSA -->
+                    <div class="overlay hidden" id="overlay-pause">
+                        <div class="overlay-content">
+                            <h2 class="neon-glow-text text-yellow">CONEXIÓN PAUSADA</h2>
+                            <p class="subtitle" id="lbl-pause-subtitle">SISTEMA EN ESPERA</p>
+                            <button id="btn-resume" class="cyber-btn primary-btn">REANUDAR</button>
+                            <button id="btn-restart-pause" class="cyber-btn secondary-btn" id="lbl-btn-restart">REINICIAR</button>
+                        </div>
+                    </div>
+
+                    <!-- MODAL DE GAME OVER -->
+                    <div class="overlay hidden" id="overlay-gameover">
+                        <div class="overlay-content">
+                            <h2 class="neon-glow-text text-red">CONEXIÓN PERDIDA</h2>
+                            <p class="subtitle" id="lbl-gameover-subtitle">CRACHEO DEL SISTEMA</p>
+                            
+                            <div class="stats-summary">
+                                <div class="stat-row">
+                                    <span id="lbl-stat-score">Puntaje Final:</span>
+                                    <span class="numeric neon-text" id="summary-score">0</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span id="lbl-stat-apples">Nodos Absorbidos:</span>
+                                    <span class="numeric" id="summary-apples">0</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span id="lbl-stat-combo">Combo Máximo:</span>
+                                    <span class="numeric text-yellow" id="summary-combo">x1.0</span>
+                                </div>
+                            </div>
+
+                            <button id="btn-retry" class="cyber-btn primary-btn pulse-glow">VOLVER A CONECTAR</button>
+                            <button id="btn-share" class="cyber-btn secondary-btn">COPIAR PUNTUACIÓN</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTROLES TÁCTILES VIRTUALES (Solo para móviles/táctiles) -->
+                <div class="virtual-controls hidden" id="touch-dpad">
+                    <div class="dpad-row">
+                        <button class="dpad-btn up" id="dpad-up" aria-label="Arriba">▲</button>
+                    </div>
+                    <div class="dpad-row split">
+                        <button class="dpad-btn left" id="dpad-left" aria-label="Izquierda">◀</button>
+                        <div class="dpad-center"></div>
+                        <button class="dpad-btn right" id="dpad-right" aria-label="Derecha">▶</button>
+                    </div>
+                    <div class="dpad-row">
+                        <button class="dpad-btn down" id="dpad-down" aria-label="Abajo">▼</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- PANEL DERECHO: RENDIMIENTO E INSTRUCCIONES -->
+            <aside class="panel side-panel right-panel">
+                <h2 class="panel-title" id="lbl-instructions-title">INSTRUCCIONES</h2>
+                
+                <div class="info-section">
+                    <p class="desc-text" id="lbl-game-desc">
+                        Absorbe los nodos de energía para expandir tu base de datos. ¡Evita chocar contra los muros y tu propia cola de datos!
+                    </p>
+                </div>
+
+                <!-- Guía de Elementos -->
+                <div class="info-section">
+                    <h3 id="lbl-legend-title">Elementos del Sector</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <span class="legend-symbol" style="background: #39ff14; box-shadow: 0 0 10px #39ff14;"></span>
+                            <div>
+                                <h4 id="lbl-item-node">Nodo Estándar</h4>
+                                <p class="small" id="lbl-item-node-desc">+10 Pts</p>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol pulsing" style="background: #ffd700; box-shadow: 0 0 15px #ffd700;"></span>
+                            <div>
+                                <h4 id="lbl-item-gold">Nodo Dorado (Raro)</h4>
+                                <p class="small" id="lbl-item-gold-desc">Puntos extra, combo inmediato</p>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol" style="background: #ff007f; box-shadow: 0 0 10px #ff007f;"></span>
+                            <div>
+                                <h4 id="lbl-item-speed">Impulsor de Velocidad</h4>
+                                <p class="small" id="lbl-item-speed-desc">Aumenta velocidad y puntos x2</p>
+                            </div>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol" style="background: #00f0ff; box-shadow: 0 0 10px #00f0ff;"></span>
+                            <div>
+                                <h4 id="lbl-item-shield">Escudo Cortafuegos</h4>
+                                <p class="small" id="lbl-item-shield-desc">Inmunidad temporal contra colisiones</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historial de Puntuaciones -->
+                <div class="info-section">
+                    <h3 id="lbl-history-title">Registro de Conexión</h3>
+                    <ul class="score-history" id="score-history-list">
+                        <!-- Generado dinámicamente por JS -->
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <footer class="app-footer">
+            <p>&copy; 2026 CYBERSNAKE. SYSTEM CONNECTED SECURELY.</p>
+        </footer>
+    </div>
+
+    <!-- Scripts del juego -->
+    <script src="gamesettings.js"></script>
+    <script src="audio.js"></script>
+    <script src="canvas.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
